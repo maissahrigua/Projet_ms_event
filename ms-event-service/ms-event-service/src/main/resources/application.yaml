@@ -1,0 +1,91 @@
+
+# ==========================================
+# CAMPUSLIFE - MS2 EVENT SERVICE
+# ==========================================
+
+server:
+  port: ${PORT:8082}
+  address: ${SERVER_ADDRESS:0.0.0.0}
+
+# ==========================================
+# SPRING APPLICATION
+# ==========================================
+
+spring:
+  application:
+    name: ms-event-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          default:
+            connectTimeout: ${SERVICE_CONNECT_TIMEOUT_MS:1000}
+            readTimeout: ${SERVICE_READ_TIMEOUT_MS:2000}
+    discovery:
+      enabled: true
+  data:
+    redis:
+      repositories:
+        enabled: false
+  # ========================================
+  # MYSQL DATABASE CONFIGURATION
+  # ========================================
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3307}/${DB_NAME:campuslife_events}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USERNAME:campuslife}
+    password: ${DB_PASSWORD:campuslife_dev}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # ========================================
+  # JPA / HIBERNATE CONFIGURATION
+  # ========================================
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+    show-sql: false
+
+    open-in-view: false
+
+    properties:
+      hibernate:
+        format_sql: true
+
+# ==========================================
+# ACTUATOR - MONITORING
+# ==========================================
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,circuitbreakers,circuitbreakerevents
+
+  endpoint:
+    health:
+      show-details: never
+
+# ==========================================
+# APPLICATION INFORMATION
+# ==========================================
+
+info:
+  app:
+    name: CampusLife Event Service
+    description: University Events Management Microservice
+    version: 1.0.0
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    register-with-eureka: ${EUREKA_ENABLED:false}
+    fetch-registry: ${EUREKA_ENABLED:false}
+  instance:
+    prefer-ip-address: true
